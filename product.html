@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-logo">LOGO</a>
+        <a href="cart.html" class="nav-cart">Cart <span class="cart-count">0</span></a>
+    </nav>
+    <main id="product-details"></main>
+
+    <script src="cart.js"></script>
+    <script>
+    (function() {
+        const params = new URLSearchParams(window.location.search)
+        const id = params.get('id')
+        const main = document.getElementById('product-details')
+
+        if (!id) {
+            main.innerHTML = '<p>Product ID is missing.</p>'
+            return
+        }
+
+        fetch(`https://dummyjson.com/products/${encodeURIComponent(id)}`)
+            .then(response => response.json())
+            .then(el => {
+                const box = document.createElement('div')
+                box.className = 'box-design'
+                box.style.width = '85%'
+                box.style.margin = '2rem auto'
+                box.style.padding = '30px 8px'
+                box.style.textAlign = 'left'
+
+                
+
+                const display = document.createElement('div')
+                box.append(display)
+                display.className = "display-property"
+
+                const left = document.createElement('div')
+                const right = document.createElement('div')
+
+                display.append(left)
+                display.append(right)
+                right.style.maxWidth = '50%'
+
+                const title = document.createElement('h1')
+                title.innerText = el.title
+                left.append(title)
+
+                const image = document.createElement('img')
+                image.src = el.thumbnail
+                image.style.width = '300px'
+                left.append(image)
+
+                const desc = document.createElement('p')
+                desc.innerText = el.description
+                right.append(desc)
+
+                const price = document.createElement('p')
+                const productPrice = Number((el.price * 95).toFixed(2))
+                price.innerText = `Price: ${formatCurrency(productPrice)}`
+                price.style.fontWeight = 'bold'
+                price.style.marginBottom = '20px'
+
+                const cartButton = document.createElement('button')
+                cartButton.type = 'button'
+                cartButton.innerText = 'Add to Cart'
+                cartButton.addEventListener('click', function () {
+                    addToCart({
+                        id: el.id,
+                        title: el.title,
+                        price: productPrice,
+                        thumbnail: el.thumbnail
+                    })
+                })
+
+                left.append(price)
+                left.append(cartButton)
+
+                const rating = document.createElement('p')
+                rating.innerText = `Rating: ${el.rating}`
+                right.append(rating)
+                rating.style.fontWeight = "bold"
+                rating.style.marginTop = "20px"
+
+                el.reviews.map((user)=>{
+
+                const comment = document.createElement('div')
+                box.append(comment)
+                comment.className = 'box-design'
+                comment.style.width = '90%'
+                comment.style.alignItems = 'start'
+
+                const name = document.createElement('h3')
+                name.innerText = user.reviewerName
+                comment.append(name)
+
+                const com = document.createElement('p')
+                com.innerText = user.comment
+                const email = document.createElement('p')
+                email.innerText = user.reviewerEmail
+                const rating = document.createElement('p')
+                rating.innerText = `Rating : ${user.rating}`
+                rating.style.marginTop = '10px'
+                rating.style.fontWeight = 'bold'
+                
+                comment.append(email)
+                comment.append(com)
+                comment.append(rating)
+
+})
+                main.append(box)
+            })
+            .catch(() => {
+                main.innerHTML = '<p>Unable to load product details.</p>'
+            })
+    })()
+    </script>
+</body>
+</html>
